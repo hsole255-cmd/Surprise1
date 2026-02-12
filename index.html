@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ለአንቺ መልዕክት አለኝ ✉️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ከዚህ በፊት የነበሩት ስታይሎች እንዳሉ ናቸው... */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Serif Ethiopic', serif;
+            background: #1a1a2e;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        #envelope-page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: #1a1a2e;
+            transition: 1s ease-in-out;
+        }
+
+        .envelope { font-size: 100px; cursor: pointer; transition: 0.3; filter: drop-shadow(0 0 20px #ff85a1); }
+        
+        #main-card-page {
+            display: none;
+            opacity: 0;
+            transition: 1.5s;
+            text-align: center;
+        }
+
+        .bg-flowers { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 50px 30px;
+            border-radius: 35px;
+            width: 90%;
+            max-width: 450px;
+            animation: floatCard 5s infinite ease-in-out;
+        }
+
+        @keyframes floatCard { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        
+        h1 { color: #ff85a1; font-size: 2.2rem; margin-bottom: 20px; }
+        p { font-size: 1.1rem; line-height: 1.9; color: #f0f0f0; margin-bottom: 35px; }
+        
+        .main-btn {
+            background: linear-gradient(45deg, #ff4d8d, #ff85a1);
+            color: white;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-family: 'Noto Serif Ethiopic', serif;
+        }
+
+        /* Pop-up ዲዛይን */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 320px;
+            transform: scale(0.7);
+            transition: 0.3s;
+            color: #333;
+            box-shadow: 0 0 40px #ff4d8d;
+        }
+
+        .modal-content h2 { color: #ff4d8d; margin-bottom: 15px; }
+
+        .close-btn {
+            margin-top: 20px;
+            background: #ff4d8d;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* ሰርፕራይዝ ሜሴጅ */
+        #final-thanks {
+            display: none;
+            margin-top: 20px;
+            color: #00ffcc;
+            font-weight: bold;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .flower { position: absolute; color: #ffc1d3; font-size: 22px; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-page" onclick="openMessage()">
+        <div class="envelope">✉️</div>
+        <div class="click-text">መልዕክት አለሽ... ንኪው 🌸</div>
+    </div>
+
+    <div id="main-card-page">
+        <div class="bg-flowers" id="flowerContainer"></div>
+        <div class="card">
+            <h1 id="card-title">እንኳን ተዋወቅን 🌸</h1>
+            <p id="card-text">
+                ትናንት እንደተዋወቅን ቢሆንም፣ ንግግራችን ልዩ ስሜት አስተላልፎብኛል። 
+                ዛሬ ደግሞ ልንነጋገር እፈልጋለሁ 😊 ምናልባት ይህ ቆንጆ ጅምር ይሆናል…
+            </p>
+            <button class="main-btn" id="ask-btn" onclick="showPopup()">😊 ደስ ብሎሻል?</button>
+            <div id="final-thanks">ቆንጆ ቀን ይሁንልሽ የኔ ውድ! ✨</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content" id="modalContent">
+            <span style="font-size: 50px;">💖</span>
+            <h2>በጣም ወድጄሻለሁ 🌸</h2>
+            <button class="close-btn" onclick="closeAndSurprise()">እሺ 😊</button>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+      <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        function openMessage() {
+            const envPage = document.getElementById('envelope-page');
+            const mainPage = document.getElementById('main-card-page');
+            const music = document.getElementById("bgMusic");
+
+            envPage.style.opacity = '0';
+            setTimeout(() => {
+                envPage.style.display = 'none';
+                mainPage.style.display = 'block';
+                setTimeout(() => { mainPage.style.opacity = '1'; }, 100);
+                music.currentTime = 10;
+                music.play();
+                setInterval(() => createFlower('🌸'), 400);
+            }, 1000);
+        }
+
+        function showPopup() {
+            document.getElementById('modalOverlay').style.display = 'flex';
+            setTimeout(() => { document.getElementById('modalContent').style.transform = 'scale(1)'; }, 10);
+        }
+
+        // --- አዲሱ ሰርፕራይዝ ፋንክሽን ---
+        function closeAndSurprise() {
+            // 1. ፖፕአፑን ዝጋ
+            document.getElementById('modalOverlay').style.display = 'none';
+            
+            // 2. በካርዱ ላይ ያለውን ጽሁፍ ቀይር
+            document.getElementById('card-title').innerText = "አመሰግናለሁ! 🥰";
+            document.getElementById('card-text').innerText = "ይህን መልዕክት ስላነበብሽልኝ በጣም ደስ ብሎኛል። ካንቺ ጋር ማውራት ሁሌም ትርጉም አለው።";
+            document.getElementById('ask-btn').style.display = 'none';
+            document.getElementById('final-thanks').style.display = 'block';
+
+            // 3. የልብ ፍንዳታ (Heart Explosion)
+            for(let i=0; i<50; i++) {
+                setTimeout(() => createFlower('💖'), i * 50);
+            }
+        }
+
+        function createFlower(symbol) {
+            const container = document.getElementById('flowerContainer');
+            const flower = document.createElement('div');
+            flower.classList.add('flower');
+            flower.innerHTML = symbol;
+            flower.style.left = Math.random() * 100 + 'vw';
+            flower.style.top = '-30px';
+            flower.style.animationDuration = Math.random() * 2 + 3 + 's';
+            flower.style.fontSize = Math.random() * 20 + 20 + 'px';
+            container.appendChild(flower);
+            setTimeout(() => flower.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
